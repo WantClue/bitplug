@@ -1,3 +1,5 @@
 # Generated
 /site/index.json
 .DS_Store
+*.pem
+!signing-key.pub.pem

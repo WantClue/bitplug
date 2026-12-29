@@ -25,7 +25,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Every plugin is reviewed before it is ad
 
 Every push to `main` checks the plugins and publishes `site/` to GitHub Pages,
 together with a generated `index.json` that lists all plugins including their
-source. To see the website locally:
+source. The plugins in it are signed, and miners check that with the public key
+in `signing-key.pub.pem`. To see the website locally:
 
 ```
 node scripts/build-index.mjs site/index.json

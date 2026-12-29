@@ -47,8 +47,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Add the plugin index
-        run: node scripts/build-index.mjs site/index.json
+      - name: Add the signed plugin index
+        env:
+          PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
+        run: |
+          [ -n "$PLUGIN_SIGNING_KEY" ] || { echo "::error::The secret PLUGIN_SIGNING_KEY is missing"; exit 1; }
+          node scripts/build-index.mjs site/index.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

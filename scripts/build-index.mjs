@@ -1,15 +1,14 @@
 #!/usr/bin/env node
 // Checks every plugin in plugins/. With a file name, it also writes the index
-// there: the list that the website and ForgeOS show.
 // The limits are those of main/plugin_manifest.h in forge-os.
+import { sign, verify } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const MAX_SOURCE_BYTES = 8192;
 const MAX_MANIFEST_BYTES = 4096;
 const MAX_HOSTS = 4;
 const CATEGORIES = ['alerts', 'dashboard', 'tuning'];
-// Extend these when a ForgeOS release supports more. It also knows card, fan,
-// tuning, mining and net:<host>, but can't run plugins that ask for them yet.
+
 const PERMISSIONS = ['stats', 'blocks', 'led', 'storage'];
 const NETWORK = false;
 const KEYS = ['id', 'name', 'version', 'author', 'description', 'permissions', 'categories', 'features'];
@@ -56,6 +55,17 @@ function problems(folder, manifest, source) {
   return found;
 }
 
+/** Hex ECDSA P-256 signature. main/plugin_signature.h in forge-os checks the same text. */
+function signature(plugin, privateKey, publicKey) {
+  const { id, name, version, author, description, permissions, source } = plugin;
+  const text = Buffer.from(['forge-os plugin 1', id, name, version, author, description, permissions.join(), source].join('\n'));
+  const signed = sign('sha256', text, { key: privateKey, dsaEncoding: 'ieee-p1363' });
+  if (signed.length !== 64 || !verify('sha256', text, { key: publicKey, dsaEncoding: 'ieee-p1363' }, signed)) {
+    throw new Error('PLUGIN_SIGNING_KEY does not belong to signing-key.pub.pem');
+  }
+  return signed.toString('hex');
+}
+
 function read(path, limit) {
   const info = lstatSync(path);
   if (!info.isFile()) throw new Error(`${path} is not a regular file`);
@@ -87,8 +97,13 @@ function main() {
   if (failed) process.exit(1);
   const output = process.argv[2];
   if (output) {
+    const privateKey = process.env.PLUGIN_SIGNING_KEY;
+    if (privateKey) {
+      const publicKey = readFileSync(new URL('signing-key.pub.pem', root), 'utf8');
+      for (const plugin of plugins) plugin.signature = signature(plugin, privateKey, publicKey);
+    }
     writeFileSync(output, JSON.stringify({ version: 1, plugins }, null, 2) + '\n');
-    console.log(`${output}: ${plugins.length} plugins`);
+    console.log(`${output}: ${plugins.length} plugins, ${privateKey ? 'signed' : 'not signed'}`);
   }
 }
 

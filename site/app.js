@@ -158,7 +158,7 @@ function showDetails() {
     if (dialog.open) dialog.close();
     return;
   }
-  const { source, ...manifest } = plugin;
+  const { source, signature, ...manifest } = plugin;
   dialog.style.setProperty('--hue', look(plugin.id).hue);
   dialog.replaceChildren(el('div', { className: 'sheet' },
     closeButton(),
