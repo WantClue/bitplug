@@ -1,0 +1,17 @@
+{
+  "id": "heartbeat",
+  "name": "Heartbeat",
+  "version": "1.0.0",
+  "author": "WantClue",
+  "description": "Writes hashrate, temperature and shares to the plugin log and counts its own starts.",
+  "permissions": [
+    "stats",
+    "storage"
+  ],
+  "categories": [],
+  "features": [
+    "Logs hashrate, temperature, power and shares every 30 seconds",
+    "Counts its starts, also across restarts",
+    "No network access"
+  ]
+}

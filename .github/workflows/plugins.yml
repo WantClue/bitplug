@@ -1,0 +1,55 @@
+name: Plugins
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check manifests
+        run: node scripts/build-index.mjs
+      - name: Check Lua syntax
+        env:
+          # The Lua version ForgeOS uses
+          LUA: lua-5.5.1
+          SHA256: 1c4b4068d67061f2a2231ad2b5422e77acea1487ea9890f6320af614f4373dce
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/lua.tar.gz" "https://www.lua.org/ftp/$LUA.tar.gz"
+          echo "$SHA256  $RUNNER_TEMP/lua.tar.gz" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/lua.tar.gz" -C "$RUNNER_TEMP"
+          make -s -C "$RUNNER_TEMP/$LUA/src" luac
+          for file in plugins/*/main.lua; do "$RUNNER_TEMP/$LUA/src/luac" -p "$file"; done
+
+  publish:
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    concurrency: pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Add the plugin index
+        run: node scripts/build-index.mjs site/index.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

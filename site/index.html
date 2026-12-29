@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Bitplug: plugins for your miner</title>
+  <meta name="description" content="Small, open source plugins that add features to your miner.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="36" height="36">Bitplug</a>
+    <nav>
+      <a href="#install">Install</a>
+      <a href="https://github.com/WantClue/bitplug/blob/main/CONTRIBUTING.md">Create</a>
+      <a href="https://github.com/WantClue/bitplug">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Plugins for your miner</h1>
+        <p>Small, open source add-ons. Pick one, see exactly what it may do, and install it in a minute.</p>
+        <label class="search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="m13.5 13.5 4 4"/></svg>
+          <input id="search" type="search" placeholder="Search plugins" aria-label="Search plugins" autocomplete="off">
+        </label>
+      </div>
+      <div id="matrix" aria-hidden="true"></div>
+    </div>
+
+    <div id="filters" role="group" aria-label="Category"></div>
+    <p id="message" role="status">Loading plugins…</p>
+    <div id="plugins"></div>
+    <noscript><p>This list needs JavaScript. You can also browse the
+      <a href="https://github.com/WantClue/bitplug/tree/main/plugins">plugins on GitHub</a>.</p></noscript>
+
+    <section id="install">
+      <h2>Install in three steps</h2>
+      <ol>
+        <li><h3>Download</h3><p>Open a plugin and save both files, <code>plugin.json</code> and <code>main.lua</code>.</p></li>
+        <li><h3>Choose</h3><p>On your miner's page, go to <b>Plugins</b>, then <b>Installed</b>, and choose both files together.</p></li>
+        <li><h3>Approve</h3><p>Check the permissions, install the plugin and turn it on.</p></li>
+      </ol>
+      <p class="note">Works with <a href="https://github.com/WantClue/forge-os">ForgeOS</a>. Plugin support is still in development there.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Open source under GPL-3.0</span>
+    <a href="https://github.com/WantClue/bitplug/issues">Report a problem</a>
+  </footer>
+
+  <dialog id="details" aria-labelledby="details-title"></dialog>
+</body>
+</html>
