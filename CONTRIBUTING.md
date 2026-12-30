@@ -42,11 +42,15 @@ happen later has to be registered there with `forge.every` or `forge.on_block`.
 |---|---|---|
 | `forge.log(text)` | none | Adds a line to the plugin's log, which keeps the latest 8 |
 | `forge.every(seconds, fn)` | none | Calls `fn` regularly, 1 to 86400 seconds, up to 4 timers |
-| `forge.stats()` | `stats` | Table with `hashrate` (GH/s), `power` (W), `temp`, `vr_temp` (°C), `best_diff`, `shares_accepted`, `shares_rejected`, `blocks_found`, `uptime` (s) |
+| `forge.time()` | none | Local time as a table with `year`, `month`, `day`, `hour`, `min`, `sec`, `wday` (1 is Sunday), or `nil` until the clock is set |
+| `forge.stats()` | `stats` | Table with `hashrate` (GH/s), `power` (W), `temp`, `vr_temp` (°C), `best_diff`, `shares_accepted`, `shares_rejected`, `blocks_found`, `uptime` (s), `frequency` (MHz), `voltage` (mV, as set), `fan` (%) |
 | `forge.on_block(fn)` | `blocks` | Calls `fn(count)` when the miner finds a block |
 | `forge.blink()` | `led` | Blinks the status LED once, unless its owner turned the LED off |
 | `forge.save(text)` | `storage` | Remembers up to 1024 bytes. Written at most once every five minute, so a power cut can lose the latest change |
 | `forge.load()` | `storage` | Returns the saved text, or `nil` |
+| `forge.fan(percent)` | `fan` | Sets the fan, 20 to 100. Without a number, the owner's fan setting applies again |
+| `forge.tune(mhz, mv)` | `tuning` | Sets frequency and core voltage. Without numbers, the owner's settings apply again |
+| `forge.pause()`, `forge.resume()` | `mining` | Powers the ASICs down and up again. The pool connection stays |
 
 A miner runs two plugins at once. Each gets 64 KB of memory and, per call,
 200,000 Lua instructions or 5 seconds. A plugin that goes over a limit or raises
@@ -56,8 +60,23 @@ an error is stopped until its owner starts it again.
 `table.move`, and `string.find` searches for plain text of up to 64 bytes. There
 is no `require`, `load`, `print`, `os` or `io`.
 
-Network access, dashboard cards, and fan, tuning and mining control are planned
-but not available yet.
+Network access and dashboard cards are planned but not available yet.
+
+## Controlling the miner
+
+- Nothing is written to the saved settings. When the plugin stops, fails or is
+  turned off, the owner's settings apply again.
+- Changes take effect within a few seconds.
+- `forge.tune` allows 100 to 610 MHz and 1000 to 1200 mV. If the owner turned on
+  overclock mode and saved higher values, those are the limit.
+- `forge.fan` and `forge.tune` move values into the allowed range and return what
+  they set: `local mhz, mv = forge.tune(700, 1300)` gives 610 and 1200.
+- The miner speeds the fan up by itself above 60 °C (ASIC) or 80 °C (voltage
+  regulator), whatever the plugin asked for. Overheat protection stays active.
+- Only one plugin at a time can hold the fan, the tuning or the pause. For a
+  second one the call raises an error.
+- After a crash, overheating or a supply voltage drop, plugins stay off until
+  the owner turns them on again.
 
 ## Review
 

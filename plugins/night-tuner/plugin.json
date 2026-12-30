@@ -1,0 +1,8 @@
+{
+  "id": "night-tuner",
+  "name": "Night Tuner",
+  "version": "1.0.0",
+  "author": "WantClue",
+  "description": "By day the most hashrate below a target temperature, at night slow and quiet.",
+  "permissions": ["stats", "fan", "tuning"]
+}

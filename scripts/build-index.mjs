@@ -9,7 +9,7 @@ const MAX_MANIFEST_BYTES = 4096;
 const MAX_HOSTS = 4;
 const CATEGORIES = ['alerts', 'dashboard', 'tuning'];
 
-const PERMISSIONS = ['stats', 'blocks', 'led', 'storage'];
+const PERMISSIONS = ['stats', 'blocks', 'led', 'storage', 'fan', 'tuning', 'mining'];
 const NETWORK = false;
 const KEYS = ['id', 'name', 'version', 'author', 'description', 'permissions', 'categories', 'features'];
 
