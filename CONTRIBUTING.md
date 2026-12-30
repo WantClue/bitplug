@@ -45,7 +45,7 @@ happen later has to be registered there with `forge.every` or `forge.on_block`.
 | `forge.stats()` | `stats` | Table with `hashrate` (GH/s), `power` (W), `temp`, `vr_temp` (°C), `best_diff`, `shares_accepted`, `shares_rejected`, `blocks_found`, `uptime` (s) |
 | `forge.on_block(fn)` | `blocks` | Calls `fn(count)` when the miner finds a block |
 | `forge.blink()` | `led` | Blinks the status LED once, unless its owner turned the LED off |
-| `forge.save(text)` | `storage` | Remembers up to 1024 bytes. Written at most once a minute, so a power cut can lose the latest change |
+| `forge.save(text)` | `storage` | Remembers up to 1024 bytes. Written at most once every five minute, so a power cut can lose the latest change |
 | `forge.load()` | `storage` | Returns the saved text, or `nil` |
 
 A miner runs two plugins at once. Each gets 64 KB of memory and, per call,
