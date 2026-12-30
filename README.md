@@ -10,6 +10,7 @@ use what its owner approved.
 |---|---|
 | [Block Party](plugins/block-party) | Blinks the status LED for an hour when the miner finds a block |
 | [Heartbeat](plugins/heartbeat) | Logs hashrate, temperature and shares, and counts its own starts |
+| [Night Tuner](plugins/night-tuner) | By day the most hashrate below a target temperature, at night slow and quiet |
 
 ## Install a plugin
 
