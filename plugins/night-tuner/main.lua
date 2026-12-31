@@ -1,22 +1,25 @@
-local MODE = "balanced"          -- "performance", "balanced" or "efficiency"
-local MAX_MHZ = 525              -- day ceiling, at least 430 MHz
+-- Shown in the web UI, at most 8. Labels are up to 32 bytes and identify the saved value.
+local MODE = forge.setting("Day mode", "balanced", {"performance", "balanced", "efficiency"})
+local MAX_MHZ = forge.setting("Highest MHz by day", 525, 430, 610)
+local HOT = forge.setting("Slow down above °C", 60, 50, 68)
+local NIGHT_FROM = forge.setting("Night starts at hour", 22, 0, 23)
+local NIGHT_TO = forge.setting("Night ends at hour", 7, 0, 23) -- same hour as the start: no night
+local NIGHT_MHZ = forge.setting("Highest MHz at night", 300, 150, 430)
+local NIGHT_FAN = forge.setting("Fan % at night", 30, 20, 100)
+
 local MV_STEP = 25               -- voltage reduction per trial, down to 1000 mV
 local KEEP = 0.98                -- balanced: retain this fraction of peak GH/s
-local DAY_UP = 56                -- climb below this ASIC temperature (C)
-local HOT = 60                   -- slow down above this temperature (C)
+local DAY_UP = HOT - 4           -- climb below this ASIC temperature (C)
 local WAIT = 5                   -- settling minutes before sampling
 local SAMPLES = 3                -- minute readings per average
 local EXPECTED = 4.08            -- GH/s per applied MHz
 local MIN_RATIO = 0.94           -- minimum fraction of expected hashrate
 local BLOCK = 60                 -- minutes before retrying a failed step
 local RETEST = 240               -- minutes to keep a lower efficiency winner
-local NIGHT_FROM, NIGHT_TO = 22, 7 -- local hours, end excluded
-local NIGHT_MHZ = 300            -- initial and maximum night MHz
 local NIGHT_MIN = 150            -- minimum night MHz
 local NIGHT_STEP = 50            -- MHz per minute
-local NIGHT_UP = 55              -- speed up at night below this temperature (C)
+local NIGHT_UP = HOT - 5         -- speed up at night below this temperature (C)
 local NIGHT_MV = 1000            -- night core voltage in mV
-local NIGHT_FAN = 30             -- night fan percentage
 local STEPS = {                  -- MHz and starting mV, before undervolting
   {430, 1000}, {445, 1050}, {460, 1050}, {475, 1100}, {490, 1100},
   {505, 1150}, {515, 1150}, {525, 1150}, {570, 1175}, {610, 1200},

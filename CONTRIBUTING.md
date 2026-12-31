@@ -43,6 +43,7 @@ happen later has to be registered there with `forge.every` or `forge.on_block`.
 | `forge.log(text)` | none | Adds a line to the plugin's log, which keeps the latest 8 |
 | `forge.every(seconds, fn)` | none | Calls `fn` regularly, 1 to 86400 seconds, up to 4 timers |
 | `forge.time()` | none | Local time as a table with `year`, `month`, `day`, `hour`, `min`, `sec`, `wday` (1 is Sunday), or `nil` until the clock is set |
+| `forge.setting(label, default, choices)`, `forge.setting(label, default, min, max)` | none | Lets the owner change a value in the web UI and returns it, see below |
 | `forge.stats()` | `stats` | Table with `hashrate` (GH/s), `power` (W), `temp`, `vr_temp` (°C), `best_diff`, `shares_accepted`, `shares_rejected`, `blocks_found`, `uptime` (s), `frequency` (MHz), `voltage` (mV, as set), `fan` (%) |
 | `forge.on_block(fn)` | `blocks` | Calls `fn(count)` when the miner finds a block |
 | `forge.blink()` | `led` | Blinks the status LED once, unless its owner turned the LED off |
@@ -61,6 +62,21 @@ an error is stopped until its owner starts it again.
 is no `require`, `load`, `print`, `os` or `io`.
 
 Network access and dashboard cards are planned but not available yet.
+
+## Settings
+
+```lua
+local MODE = forge.setting("Day mode", "balanced", {"performance", "balanced", "efficiency"})
+local MAX_MHZ = forge.setting("Highest MHz", 525, 430, 610)
+```
+
+- Declare settings while `main.lua` starts, not in a timer. Up to 8 per plugin.
+- A choice needs 2 to 8 texts of up to 24 bytes. A label has up to 32 bytes.
+- If default, min and max are whole numbers, only whole numbers are accepted.
+- The settings appear next to the plugin once it has been enabled. Saving restarts
+  the plugin.
+- Values are kept when the plugin is disabled or updated, as long as the label
+  stays the same. A value that no longer fits is replaced by the default.
 
 ## Controlling the miner
 
