@@ -1,14 +1,17 @@
 {
   "id": "night-tuner",
   "name": "Night Tuner",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "WantClue",
-  "description": "By day the most hashrate below a target temperature, at night slow and quiet.",
+  "description": "Tests ASIC frequencies and voltages for performance, balance or efficiency by day. Adjusts speed for quieter nights from 22:00 to 07:00.",
   "permissions": ["stats", "fan", "tuning"],
   "categories": ["tuning"],
   "features": [
-    "Finds the fastest step below 60 °C by day",
-    "Runs at 300 MHz with a 30% fan from 22:00 to 07:00",
-    "Your own settings return when you turn it off"
+    "Balanced: lowers voltage while keeping 98% of peak hashrate at each speed",
+    "Performance: favors measured hashrate up to a configurable 525 MHz limit",
+    "Efficiency: compares measured joules per terahash across tested settings",
+    "Tests 25 mV reductions after a 5-minute wait and 3 readings per setting",
+    "Backs off above 60 °C or on low output and pauses trials during pool outages",
+    "Runs at 150–300 MHz at night and restores your fan setting in the morning"
   ]
 }
