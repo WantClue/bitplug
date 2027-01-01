@@ -6,6 +6,7 @@ local NIGHT_FROM = forge.setting("Night starts at hour", 22, 0, 23)
 local NIGHT_TO = forge.setting("Night ends at hour", 7, 0, 23) -- same hour as the start: no night
 local NIGHT_MHZ = forge.setting("Highest MHz at night", 300, 150, 430)
 local NIGHT_FAN = forge.setting("Fan % at night", 30, 20, 100)
+local MAX_ERRORS = forge.setting("Highest error rate %", 2, 0.5, 10) -- hashes the ASICs got wrong
 
 local MV_STEP = 25               -- voltage reduction per trial, down to 1000 mV
 local KEEP = 0.98                -- balanced: retain this fraction of peak GH/s
@@ -28,7 +29,8 @@ local STEPS = {                  -- MHz and starting mV, before undervolting
 local minute, hold = 0, 0
 local step, testing, peak
 local best, blocked = {}, {}
-local ready, hashes, watts, count
+local ready, hashes, watts, errs, count
+local measured = ""              -- latest averages, added to the log
 local night, fan, nightLimit, mhz, mv
 
 local function is_night()
@@ -43,11 +45,11 @@ local function apply(freq, volts, reason, fanChange)
   if freq ~= mhz or volts ~= mv then
     mhz, mv = forge.tune(freq, volts)
   end
-  ready, hashes, watts, count = minute + WAIT, 0, 0, 0
+  ready, hashes, watts, errs, count = minute + WAIT, 0, 0, 0, 0
   if mhz == oldMHz and mv == oldMV and not fanChange then return end
   local mode = night and "Night" or "Day"
   forge.log(mode .. ": " .. mhz .. " MHz, " .. mv .. " mV" .. (fanChange or "") ..
-            " (" .. reason .. ")")
+            " (" .. reason .. measured .. ")")
 end
 
 -- Only keep the winning measured pair at each speed, never an untested trial.
@@ -58,12 +60,14 @@ local function restore(i, reason, fanChange)
 end
 
 local function backoff(reason)
+  local first = minute >= (blocked[step] or 0)
   blocked[step] = minute + BLOCK
   best[step], hold = nil, 0
   if step > 1 then
     restore(step - 1, reason .. mhz)
   else
     ready = nil -- no slower day step
+    if first then forge.log("Day: " .. reason .. mhz .. " MHz, no slower step" .. measured) end
   end
 end
 
@@ -90,14 +94,15 @@ local function advance(temp)
   restore(winner, "lowest J/TH")
 end
 
-local function judge(rate, cost, temp)
+local function judge(rate, cost, temp, errors)
   local b, lower = best[step], best[step - 1]
-  if rate < mhz * EXPECTED * MIN_RATIO or (lower and rate <= lower.rate)
+  local bad = errors and errors > MAX_ERRORS
+  if bad or rate < mhz * EXPECTED * MIN_RATIO or (lower and rate <= lower.rate)
       or (lower and mhz <= lower.freq) then
     if testing and b then
-      restore(step, "undervolt failed")
+      restore(step, bad and "too many errors" or "undervolt failed")
     else
-      backoff("low output at ")
+      backoff(bad and "too many errors at " or "low output at ")
     end
     return
   end
@@ -136,13 +141,18 @@ local function day(s, fanChange)
   end
   if s.temp > HOT then backoff("too hot at "); return end
   if MODE == "efficiency" and (not s.power or s.power <= 0) then ready = nil; return end
-  if not ready then ready, hashes, watts, count = minute + WAIT, 0, 0, 0 end
+  if not ready then ready, hashes, watts, errs, count = minute + WAIT, 0, 0, 0, 0 end
   if minute < ready or minute < (blocked[step] or 0) then return end
   hashes, watts, count = hashes + s.hashrate, watts + (s.power or 0), count + 1
+  errs = errs + (s.error_rate or 0)
   if count < SAMPLES then return end
   local rate, cost = hashes / count, 1000 * watts / hashes -- GH/s and J/TH
-  hashes, watts, count = 0, 0, 0
-  judge(rate, cost, s.temp)
+  local errors = s.error_rate and errs / count -- nil on older firmware
+  hashes, watts, errs, count = 0, 0, 0, 0
+  measured = string.format("; %.0f GH/s", rate)
+  if errors then measured = measured .. string.format(", %.2f%% errors", errors) end
+  judge(rate, cost, s.temp, errors)
+  measured = ""
 end
 
 local function update()
@@ -172,6 +182,10 @@ local function update()
     day(s, fanChange)
   elseif s.temp and s.temp > HOT and mhz > NIGHT_MIN then
     apply(math.max(NIGHT_MIN, mhz - NIGHT_STEP), NIGHT_MV, "too hot")
+  elseif s.error_rate and s.error_rate > MAX_ERRORS and minute >= ready and mhz > NIGHT_MIN then
+    apply(math.max(NIGHT_MIN, mhz - NIGHT_STEP), NIGHT_MV,
+          string.format("%.2f%% errors", s.error_rate))
+    nightLimit = mhz -- stay below the speed that failed tonight
   elseif s.temp and s.temp > 0 and s.temp < NIGHT_UP and mhz < nightLimit then
     apply(math.min(nightLimit, mhz + NIGHT_STEP), NIGHT_MV, "cooled down")
   end

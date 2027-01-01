@@ -44,7 +44,7 @@ happen later has to be registered there with `forge.every` or `forge.on_block`.
 | `forge.every(seconds, fn)` | none | Calls `fn` regularly, 1 to 86400 seconds, up to 4 timers |
 | `forge.time()` | none | Local time as a table with `year`, `month`, `day`, `hour`, `min`, `sec`, `wday` (1 is Sunday), or `nil` until the clock is set |
 | `forge.setting(label, default, choices)`, `forge.setting(label, default, min, max)` | none | Lets the owner change a value in the web UI and returns it, see below |
-| `forge.stats()` | `stats` | Table with `hashrate` (GH/s), `power` (W), `temp`, `vr_temp` (°C), `best_diff`, `shares_accepted`, `shares_rejected`, `blocks_found`, `uptime` (s), `frequency` (MHz), `voltage` (mV, as set), `fan` (%) |
+| `forge.stats()` | `stats` | Table with `hashrate` (GH/s), `power` (W), `temp`, `vr_temp` (°C), `best_diff`, `shares_accepted`, `shares_rejected`, `blocks_found`, `uptime` (s), `frequency` (MHz), `voltage` (mV, as set), `fan` (%), `error_rate` (% of hashes the ASICs got wrong, averaged over about a minute, `nil` until measured) |
 | `forge.on_block(fn)` | `blocks` | Calls `fn(count)` when the miner finds a block |
 | `forge.blink()` | `led` | Blinks the status LED once, unless its owner turned the LED off |
 | `forge.save(text)` | `storage` | Remembers up to 1024 bytes. Written at most once every five minute, so a power cut can lose the latest change |
